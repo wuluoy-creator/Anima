@@ -1,0 +1,18 @@
+# Local AiCode configuration
+/.aicode/
+
+# Rust and TypeScript build output
+/core/**/target/
+/tools/builtin/dist/
+
+# Flutter and Android build output
+/apps/mobile/.dart_tool/
+/apps/mobile/.flutter-plugins-dependencies
+/apps/mobile/build/
+/apps/mobile/android/.gradle/
+/apps/mobile/android/.kotlin/
+/apps/mobile/android/local.properties
+/apps/mobile/android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+*.jks
+*.keystore
+key.properties

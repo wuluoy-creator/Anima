@@ -1,0 +1,174 @@
+name: Android debug APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_emulators:
+        description: Run the Android 12 and 16 KB device checks
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.41.9'
+  JAVA_VERSION: '17.0.18+8'
+  NODE_VERSION: '22.22.1'
+  ANDROID_PLATFORM: 'android-36'
+  ANDROID_BUILD_TOOLS: '36.0.0'
+  ANIMA_NDK_VERSION: '28.2.13676358'
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - name: Install Android and Rust toolchains
+        shell: bash
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          "$sdkmanager" --licenses < <(yes)
+          "$sdkmanager" --install "platforms;$ANDROID_PLATFORM" "build-tools;$ANDROID_BUILD_TOOLS" "ndk;$ANIMA_NDK_VERSION"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ANIMA_NDK_VERSION" >> "$GITHUB_ENV"
+          cd core
+          rustup show
+          rustup target add aarch64-linux-android x86_64-linux-android
+      - name: Check and build bundled TypeScript
+        working-directory: tools/builtin
+        run: |
+          npm ci --ignore-scripts
+          npm run typecheck
+          npm test
+      - name: Check Rust workspace
+        working-directory: core
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+          cargo test --locked --workspace
+      - name: Cross-compile Rust for Android
+        run: bash apps/mobile/android/build-rust-debug.sh
+      - name: Analyze Flutter and build APK
+        working-directory: apps/mobile
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze --no-pub
+          flutter build apk --debug --no-pub --target-platform android-arm64,android-x64
+      - name: Check APK identity, ABIs and 16 KB alignment
+        shell: bash
+        run: |
+          build_tools="$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS"
+          apk=apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+          evidence="$RUNNER_TEMP/anima-debug"
+          mkdir -p "$evidence"
+          cp "$apk" "$evidence/anima-debug.apk"
+          "$build_tools/aapt" dump badging "$apk" | tee "$evidence/apk-info.txt"
+          version=$(sed -n 's/^version: //p' apps/mobile/pubspec.yaml)
+          grep -F "package: name='com.zying.anima.debug' versionCode='${version#*+}' versionName='${version%+*}'" "$evidence/apk-info.txt"
+          grep -Fx "application-label:'Anima Debug'" "$evidence/apk-info.txt"
+          grep -Fx "sdkVersion:'31'" "$evidence/apk-info.txt"
+          grep -Fx "targetSdkVersion:'${ANDROID_PLATFORM#android-}'" "$evidence/apk-info.txt"
+          "$build_tools/apksigner" verify "$apk"
+          "$build_tools/zipalign" -c -P 16 -v 4 "$apk" > "$evidence/zipalign.txt"
+          python3 .github/scripts/check_android_libraries.py "$apk" | tee "$evidence/native-libraries.txt"
+          {
+            printf 'Commit: %s\n' "$GITHUB_SHA"
+            flutter --version
+            (cd core && rustc --version && cargo --version)
+            java -version
+            node --version
+            npm --version
+            printf 'SDK: %s; build tools: %s; NDK: %s\n' "$ANDROID_PLATFORM" "$ANDROID_BUILD_TOOLS" "$ANIMA_NDK_VERSION"
+          } > "$evidence/toolchain.txt" 2>&1
+      - name: Upload debug APK and build evidence
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: anima-debug
+          path: ${{ runner.temp }}/anima-debug/
+          if-no-files-found: error
+          retention-days: 14
+
+  emulators:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_emulators }}
+    needs: apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 31
+            target: google_apis
+            page_size: 4096
+          - api: 35
+            target: google_apis_ps16k
+            page_size: 16384
+    name: Android API ${{ matrix.api }} / ${{ matrix.page_size }} B
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: anima-debug
+          path: ${{ runner.temp }}/anima-debug
+      - name: Prepare Android SDK and KVM access
+        shell: bash
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          "$sdkmanager" --licenses < <(yes)
+          "$sdkmanager" --install "platforms;$ANDROID_PLATFORM" "build-tools;$ANDROID_BUILD_TOOLS" "ndk;$ANIMA_NDK_VERSION"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ANIMA_NDK_VERSION" >> "$GITHUB_ENV"
+          sudo setfacl -m "u:$USER:rw" /dev/kvm
+      - name: Use the APK's native binaries for the integration test
+        working-directory: apps/mobile
+        run: |
+          flutter pub get --enforce-lockfile
+          for abi in arm64-v8a x86_64; do
+            mkdir -p "build/rust-jni/$abi"
+            unzip -p "$RUNNER_TEMP/anima-debug/anima-debug.apk" "lib/$abi/libanima_bridge.so" > "build/rust-jni/$abi/libanima_bridge.so"
+          done
+      - name: Install APK and exercise the offline probes
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        env:
+          ANIMA_EXPECTED_PAGE_SIZE: ${{ matrix.page_size }}
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          working-directory: apps/mobile
+          script: bash ../../.github/scripts/run_android_checks.sh
+      - name: Upload device evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: anima-android-${{ matrix.api }}-${{ matrix.page_size }}
+          path: ${{ runner.temp }}/anima-device.txt
+          if-no-files-found: warn
+          retention-days: 14
