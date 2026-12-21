@@ -65,6 +65,9 @@ jobs:
           cargo clippy --locked --workspace --all-targets -- -D warnings
           cargo test --locked --workspace
       - name: Cross-compile Rust for Android
+        env:
+          CLANG_PATH: /usr/bin/clang-18
+          LIBCLANG_PATH: /usr/lib/llvm-18/lib
         run: bash apps/mobile/android/build-rust-debug.sh
       - name: Analyze Flutter and build APK
         working-directory: apps/mobile
