@@ -12,6 +12,8 @@ use tokio_util::sync::CancellationToken;
 
 use crate::frb_generated::StreamSink;
 
+pub mod companion;
+
 static REPLIES: LazyLock<FakeReplies> = LazyLock::new(FakeReplies::default);
 
 pub enum ReplyPhase {

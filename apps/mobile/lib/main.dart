@@ -2,80 +2,160 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import 'companion/companion_page.dart';
+import 'companion/setup_page.dart';
 import 'model_verification_page.dart';
 import 'src/rust/api.dart' as rust;
+import 'src/rust/api/companion.dart';
 import 'src/rust/frb_generated.dart';
 
 void main() => runApp(const AnimaApp());
 
+Future<void>? _coreReady;
+const _storage = MethodChannel('anima/local_storage');
+
 class AnimaApp extends StatefulWidget {
-  const AnimaApp({super.key});
+  const AnimaApp({super.key, this.openDebugProbes = false});
+
+  final bool openDebugProbes;
 
   @override
   State<AnimaApp> createState() => _AnimaAppState();
 }
 
 class _AnimaAppState extends State<AnimaApp> {
-  late final _ready = RustLib.init();
   static const _seed = Color(0xff435f61);
+  late var _startup = _open();
+  LocalCompanion? _store;
+  CompanionSnapshot? _completed;
+
+  Future<CompanionSnapshot?> _open() async {
+    try {
+      await (_coreReady ??= RustLib.init());
+    } catch (_) {
+      _coreReady = null;
+      rethrow;
+    }
+    if (kDebugMode && widget.openDebugProbes) return null;
+    final path = await _storage.invokeMethod<String>('databasePath');
+    if (path == null) throw StateError('missing_database_path');
+    final store = await openLocalCompanion(path: path);
+    try {
+      final data = await store.snapshot();
+      if (mounted) {
+        _store = store;
+      } else {
+        store.dispose();
+      }
+      return data;
+    } catch (_) {
+      store.dispose();
+      rethrow;
+    }
+  }
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Anima',
-      theme: ThemeData(colorSchemeSeed: _seed),
-      darkTheme: ThemeData(colorSchemeSeed: _seed, brightness: Brightness.dark),
-      home: FutureBuilder<void>(
-        future: _ready,
-        builder: (context, snapshot) => Scaffold(
-          appBar: AppBar(title: const Text('Anima 技术验证')),
-          body: switch (snapshot) {
-            AsyncSnapshot(hasError: true) => const Center(
-              child: Text('无法加载 Rust 核心，请检查安装包与设备 ABI 是否匹配。'),
+  void dispose() {
+    _store?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'Anima',
+    theme: ThemeData(colorSchemeSeed: _seed),
+    darkTheme: ThemeData(colorSchemeSeed: _seed, brightness: Brightness.dark),
+    home: FutureBuilder<CompanionSnapshot?>(
+      future: _startup,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Scaffold(
+            body: Center(
+              child: CircularProgressIndicator(semanticsLabel: '正在打开 Anima'),
             ),
-            AsyncSnapshot(connectionState: ConnectionState.done) => ListView(
+          );
+        }
+        if (snapshot.hasError) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Anima')),
+            body: ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                Text(
-                  'Android 技术验证 · M0',
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 8),
-                const Text('流式验证和原生探针可离线使用。'),
-                const SizedBox(height: 20),
-                FilledButton(
-                  key: const Key('open-reply'),
-                  onPressed: () => Navigator.of(context).push<void>(
-                    MaterialPageRoute(builder: (_) => const _ReplyProbePage()),
-                  ),
-                  child: const Text('打开流式验证'),
-                ),
+                const Text('无法打开本机数据。请检查设备存储空间，或重新启动 Anima。'),
+                const SizedBox(height: 12),
                 OutlinedButton(
-                  key: const Key('open-native'),
-                  onPressed: () => Navigator.of(context).push<void>(
-                    MaterialPageRoute(builder: (_) => const _NativeProbePage()),
-                  ),
-                  child: const Text('打开原生探针'),
+                  onPressed: () => setState(() => _startup = _open()),
+                  child: const Text('重试'),
                 ),
-                if (kDebugMode)
-                  OutlinedButton(
-                    key: const Key('open-model-verification'),
-                    onPressed: () => Navigator.of(context).push<void>(
-                      MaterialPageRoute(
-                        builder: (_) => const ModelVerificationPage(),
-                      ),
-                    ),
-                    child: const Text('验证模型接口'),
-                  ),
               ],
             ),
-            _ => const Center(child: Text('正在初始化 Rust 核心…')),
-          },
+          );
+        }
+        if (kDebugMode && widget.openDebugProbes) {
+          return const _DebugProbePage();
+        }
+        final data = _completed ?? snapshot.requireData!;
+        final store = _store!;
+        if (!data.setupCompleted) {
+          return SetupPage(
+            store: store,
+            initialRole: data.role,
+            onComplete: (saved) => setState(() => _completed = saved),
+          );
+        }
+        return CompanionPage(
+          store: store,
+          initial: data,
+          debugProbes: kDebugMode ? (_) => const _DebugProbePage() : null,
+        );
+      },
+    ),
+  );
+}
+
+class _DebugProbePage extends StatelessWidget {
+  const _DebugProbePage();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Anima 技术验证')),
+    body: ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        Text(
+          'Android 技术验证 · M0',
+          style: Theme.of(context).textTheme.headlineSmall,
         ),
-      ),
-    );
-  }
+        const SizedBox(height: 8),
+        const Text('流式验证和原生探针可离线使用。'),
+        const SizedBox(height: 20),
+        FilledButton(
+          key: const Key('open-reply'),
+          onPressed: () => Navigator.of(context).push<void>(
+            MaterialPageRoute(builder: (_) => const _ReplyProbePage()),
+          ),
+          child: const Text('打开流式验证'),
+        ),
+        OutlinedButton(
+          key: const Key('open-native'),
+          onPressed: () => Navigator.of(context).push<void>(
+            MaterialPageRoute(builder: (_) => const _NativeProbePage()),
+          ),
+          child: const Text('打开原生探针'),
+        ),
+        if (kDebugMode)
+          OutlinedButton(
+            key: const Key('open-model-verification'),
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute(builder: (_) => const ModelVerificationPage()),
+            ),
+            child: const Text('验证模型接口'),
+          ),
+      ],
+    ),
+  );
 }
 
 class _ReplyProbePage extends StatefulWidget {

@@ -24,5 +24,11 @@ for trial in {1..10}; do
 done
 adb uninstall "$package"
 
+# Flutter reads the package ID before it builds the integration test APK.
+apk_output=build/app/outputs/flutter-apk
+mkdir -p "$apk_output"
+cp "$apk" "$apk_output/app-debug.apk"
+
+flutter test --no-pub integration_test/m1_offline_test.dart -d "$ANDROID_SERIAL"
 flutter test --no-pub integration_test/m0_test.dart -d "$ANDROID_SERIAL" \
   --dart-define="ANIMA_EXPECTED_PAGE_SIZE=$ANIMA_EXPECTED_PAGE_SIZE"

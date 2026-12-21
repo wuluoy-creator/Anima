@@ -157,7 +157,7 @@ jobs:
             mkdir -p "build/rust-jni/$abi"
             unzip -p "$RUNNER_TEMP/anima-debug/anima-debug.apk" "lib/$abi/libanima_bridge.so" > "build/rust-jni/$abi/libanima_bridge.so"
           done
-      - name: Install APK and exercise the offline probes
+      - name: Install APK and exercise offline companion and probes
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         env:
           ANIMA_EXPECTED_PAGE_SIZE: ${{ matrix.page_size }}

@@ -4,6 +4,7 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api.dart';
+import 'api/companion.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'frb_generated.dart';
@@ -64,7 +65,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.12.0';
 
   @override
-  int get rustContentHash => 1383526274;
+  int get rustContentHash => 627131823;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -76,6 +77,44 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
+  Future<CompanionSnapshot> crateApiCompanionLocalCompanionCompleteSetup({
+    required LocalCompanion that,
+  });
+
+  Future<MessagePage> crateApiCompanionLocalCompanionMessagesBefore({
+    required LocalCompanion that,
+    required int beforeSeq,
+  });
+
+  Future<RoleState> crateApiCompanionLocalCompanionRecordCare({
+    required LocalCompanion that,
+    required String eventId,
+    required CareAction action,
+  });
+
+  Future<RoleProfile> crateApiCompanionLocalCompanionResetRoleProfile({
+    required LocalCompanion that,
+  });
+
+  Future<RoleProfile> crateApiCompanionLocalCompanionSaveRoleProfile({
+    required LocalCompanion that,
+    required RoleProfile profile,
+  });
+
+  Future<UserProfile> crateApiCompanionLocalCompanionSaveUserProfile({
+    required LocalCompanion that,
+    required UserProfile profile,
+  });
+
+  Future<WorldBlueprint> crateApiCompanionLocalCompanionSaveWorldBlueprint({
+    required LocalCompanion that,
+    required WorldBlueprint profile,
+  });
+
+  Future<CompanionSnapshot> crateApiCompanionLocalCompanionSnapshot({
+    required LocalCompanion that,
+  });
+
   void crateApiModelVerificationCancel({required ModelVerification that});
 
   Future<ModelCheck> crateApiModelVerificationVerify({
@@ -96,11 +135,24 @@ abstract class RustLibApi extends BaseApi {
 
   Future<int?> crateApiNativePageSize();
 
+  Future<LocalCompanion> crateApiCompanionOpenLocalCompanion({
+    required String path,
+  });
+
   Future<int?> crateApiStartFakeReply();
 
   Future<bool> crateApiStopFakeReply({required int runId});
 
   Stream<ReplyUpdate> crateApiWatchFakeReply({required int runId});
+
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_LocalCompanion;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_LocalCompanion;
+
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_LocalCompanionPtr;
 
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_ModelVerification;
@@ -121,6 +173,307 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
+  Future<CompanionSnapshot> crateApiCompanionLocalCompanionCompleteSetup({
+    required LocalCompanion that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 1,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_companion_snapshot,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiCompanionLocalCompanionCompleteSetupConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCompanionLocalCompanionCompleteSetupConstMeta =>
+      const TaskConstMeta(
+        debugName: "LocalCompanion_complete_setup",
+        argNames: ["that"],
+      );
+
+  @override
+  Future<MessagePage> crateApiCompanionLocalCompanionMessagesBefore({
+    required LocalCompanion that,
+    required int beforeSeq,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+            that,
+            serializer,
+          );
+          sse_encode_u_32(beforeSeq, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 2,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_message_page,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiCompanionLocalCompanionMessagesBeforeConstMeta,
+        argValues: [that, beforeSeq],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCompanionLocalCompanionMessagesBeforeConstMeta =>
+      const TaskConstMeta(
+        debugName: "LocalCompanion_messages_before",
+        argNames: ["that", "beforeSeq"],
+      );
+
+  @override
+  Future<RoleState> crateApiCompanionLocalCompanionRecordCare({
+    required LocalCompanion that,
+    required String eventId,
+    required CareAction action,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+            that,
+            serializer,
+          );
+          sse_encode_String(eventId, serializer);
+          sse_encode_care_action(action, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 3,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_role_state,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiCompanionLocalCompanionRecordCareConstMeta,
+        argValues: [that, eventId, action],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCompanionLocalCompanionRecordCareConstMeta =>
+      const TaskConstMeta(
+        debugName: "LocalCompanion_record_care",
+        argNames: ["that", "eventId", "action"],
+      );
+
+  @override
+  Future<RoleProfile> crateApiCompanionLocalCompanionResetRoleProfile({
+    required LocalCompanion that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 4,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_role_profile,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiCompanionLocalCompanionResetRoleProfileConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCompanionLocalCompanionResetRoleProfileConstMeta =>
+      const TaskConstMeta(
+        debugName: "LocalCompanion_reset_role_profile",
+        argNames: ["that"],
+      );
+
+  @override
+  Future<RoleProfile> crateApiCompanionLocalCompanionSaveRoleProfile({
+    required LocalCompanion that,
+    required RoleProfile profile,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+            that,
+            serializer,
+          );
+          sse_encode_box_autoadd_role_profile(profile, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 5,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_role_profile,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiCompanionLocalCompanionSaveRoleProfileConstMeta,
+        argValues: [that, profile],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCompanionLocalCompanionSaveRoleProfileConstMeta =>
+      const TaskConstMeta(
+        debugName: "LocalCompanion_save_role_profile",
+        argNames: ["that", "profile"],
+      );
+
+  @override
+  Future<UserProfile> crateApiCompanionLocalCompanionSaveUserProfile({
+    required LocalCompanion that,
+    required UserProfile profile,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+            that,
+            serializer,
+          );
+          sse_encode_box_autoadd_user_profile(profile, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 6,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_user_profile,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiCompanionLocalCompanionSaveUserProfileConstMeta,
+        argValues: [that, profile],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCompanionLocalCompanionSaveUserProfileConstMeta =>
+      const TaskConstMeta(
+        debugName: "LocalCompanion_save_user_profile",
+        argNames: ["that", "profile"],
+      );
+
+  @override
+  Future<WorldBlueprint> crateApiCompanionLocalCompanionSaveWorldBlueprint({
+    required LocalCompanion that,
+    required WorldBlueprint profile,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+            that,
+            serializer,
+          );
+          sse_encode_box_autoadd_world_blueprint(profile, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 7,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_world_blueprint,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiCompanionLocalCompanionSaveWorldBlueprintConstMeta,
+        argValues: [that, profile],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiCompanionLocalCompanionSaveWorldBlueprintConstMeta =>
+      const TaskConstMeta(
+        debugName: "LocalCompanion_save_world_blueprint",
+        argNames: ["that", "profile"],
+      );
+
+  @override
+  Future<CompanionSnapshot> crateApiCompanionLocalCompanionSnapshot({
+    required LocalCompanion that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 8,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_companion_snapshot,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiCompanionLocalCompanionSnapshotConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCompanionLocalCompanionSnapshotConstMeta =>
+      const TaskConstMeta(
+        debugName: "LocalCompanion_snapshot",
+        argNames: ["that"],
+      );
+
+  @override
   void crateApiModelVerificationCancel({required ModelVerification that}) {
     return handler.executeSync(
       SyncTask(
@@ -130,7 +483,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -172,7 +525,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 2,
+            funcId: 10,
             port: port_,
           );
         },
@@ -202,7 +555,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 11,
             port: port_,
           );
         },
@@ -230,7 +583,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 12,
             port: port_,
           );
         },
@@ -254,7 +607,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13)!;
         },
         codec: SseCodec(
           decodeSuccessData:
@@ -280,7 +633,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 14,
             port: port_,
           );
         },
@@ -307,7 +660,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 15,
             port: port_,
           );
         },
@@ -326,6 +679,40 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "native_page_size", argNames: []);
 
   @override
+  Future<LocalCompanion> crateApiCompanionOpenLocalCompanion({
+    required String path,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(path, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 16,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiCompanionOpenLocalCompanionConstMeta,
+        argValues: [path],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCompanionOpenLocalCompanionConstMeta =>
+      const TaskConstMeta(
+        debugName: "open_local_companion",
+        argNames: ["path"],
+      );
+
+  @override
   Future<int?> crateApiStartFakeReply() {
     return handler.executeNormal(
       NormalTask(
@@ -334,7 +721,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 17,
             port: port_,
           );
         },
@@ -362,7 +749,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 18,
             port: port_,
           );
         },
@@ -393,7 +780,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 10,
+              funcId: 19,
               port: port_,
             );
           },
@@ -416,6 +803,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   );
 
   RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_LocalCompanion => wire
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_LocalCompanion => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion;
+
+  RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_ModelVerification => wire
       .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelVerification;
 
@@ -430,6 +825,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LocalCompanion
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return LocalCompanionImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
   ModelVerification
   dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelVerification(
     dynamic raw,
@@ -439,12 +843,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LocalCompanion
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return LocalCompanionImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
   ModelVerification
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelVerification(
     dynamic raw,
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return ModelVerificationImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  LocalCompanion
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return LocalCompanionImpl.frbInternalDcoDecode(raw as List<dynamic>);
   }
 
   @protected
@@ -477,9 +899,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  EraMode dco_decode_box_autoadd_era_mode(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_era_mode(raw);
+  }
+
+  @protected
   FtsCheck dco_decode_box_autoadd_fts_check(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_fts_check(raw);
+  }
+
+  @protected
+  RoleProfile dco_decode_box_autoadd_role_profile(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_role_profile(raw);
   }
 
   @protected
@@ -492,6 +926,48 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   int dco_decode_box_autoadd_u_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as int;
+  }
+
+  @protected
+  UserProfile dco_decode_box_autoadd_user_profile(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_user_profile(raw);
+  }
+
+  @protected
+  WorldBlueprint dco_decode_box_autoadd_world_blueprint(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_world_blueprint(raw);
+  }
+
+  @protected
+  CareAction dco_decode_care_action(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return CareAction.values[raw as int];
+  }
+
+  @protected
+  CompanionSnapshot dco_decode_companion_snapshot(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    return CompanionSnapshot(
+      setupCompleted: dco_decode_bool(arr[0]),
+      roleId: dco_decode_String(arr[1]),
+      conversationId: dco_decode_String(arr[2]),
+      role: dco_decode_role_profile(arr[3]),
+      world: dco_decode_world_blueprint(arr[4]),
+      user: dco_decode_user_profile(arr[5]),
+      state: dco_decode_role_state(arr[6]),
+      history: dco_decode_message_page(arr[7]),
+    );
+  }
+
+  @protected
+  EraMode dco_decode_era_mode(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return EraMode.values[raw as int];
   }
 
   @protected
@@ -538,9 +1014,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<LocalMessage> dco_decode_list_local_message(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_local_message).toList();
+  }
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as Uint8List;
+  }
+
+  @protected
+  LocalMessage dco_decode_local_message(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return LocalMessage(
+      seq: dco_decode_u_32(arr[0]),
+      speaker: dco_decode_String(arr[1]),
+      text: dco_decode_String(arr[2]),
+      status: dco_decode_String(arr[3]),
+    );
+  }
+
+  @protected
+  MessagePage dco_decode_message_page(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return MessagePage(
+      messages: dco_decode_list_local_message(arr[0]),
+      hasOlder: dco_decode_bool(arr[1]),
+    );
   }
 
   @protected
@@ -574,6 +1082,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   String? dco_decode_opt_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_String(raw);
+  }
+
+  @protected
+  EraMode? dco_decode_opt_box_autoadd_era_mode(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_era_mode(raw);
   }
 
   @protected
@@ -622,6 +1136,47 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RoleAvatar dco_decode_role_avatar(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return RoleAvatar.values[raw as int];
+  }
+
+  @protected
+  RoleProfile dco_decode_role_profile(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    return RoleProfile(
+      displayName: dco_decode_String(arr[0]),
+      avatarRef: dco_decode_role_avatar(arr[1]),
+      identity: dco_decode_String(arr[2]),
+      appearance: dco_decode_String(arr[3]),
+      personality: dco_decode_String(arr[4]),
+      habits: dco_decode_String(arr[5]),
+      voice: dco_decode_String(arr[6]),
+      boundaries: dco_decode_String(arr[7]),
+      revision: dco_decode_u_32(arr[8]),
+    );
+  }
+
+  @protected
+  RoleState dco_decode_role_state(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return RoleState(
+      mood: dco_decode_u_8(arr[0]),
+      energy: dco_decode_u_8(arr[1]),
+      satiety: dco_decode_u_8(arr[2]),
+      resting: dco_decode_bool(arr[3]),
+      paused: dco_decode_bool(arr[4]),
+      lastChange: dco_decode_String(arr[5]),
+    );
+  }
+
+  @protected
   int dco_decode_u_16(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as int;
@@ -646,9 +1201,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  UserProfile dco_decode_user_profile(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return UserProfile(
+      preferredName: dco_decode_String(arr[0]),
+      bio: dco_decode_String(arr[1]),
+      relationship: dco_decode_String(arr[2]),
+      communication: dco_decode_String(arr[3]),
+      topics: dco_decode_String(arr[4]),
+      revision: dco_decode_u_32(arr[5]),
+    );
+  }
+
+  @protected
   BigInt dco_decode_usize(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dcoDecodeU64(raw);
+  }
+
+  @protected
+  WorldBlueprint dco_decode_world_blueprint(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    return WorldBlueprint(
+      worldName: dco_decode_String(arr[0]),
+      eraMode: dco_decode_opt_box_autoadd_era_mode(arr[1]),
+      background: dco_decode_String(arr[2]),
+      tone: dco_decode_String(arr[3]),
+      rules: dco_decode_String(arr[4]),
+      scenes: dco_decode_String(arr[5]),
+      relationships: dco_decode_String(arr[6]),
+      revision: dco_decode_u_32(arr[7]),
+    );
   }
 
   @protected
@@ -656,6 +1245,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_String(deserializer);
     return AnyhowException(inner);
+  }
+
+  @protected
+  LocalCompanion
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return LocalCompanionImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
   }
 
   @protected
@@ -671,12 +1272,36 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LocalCompanion
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return LocalCompanionImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
   ModelVerification
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelVerification(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return ModelVerificationImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  LocalCompanion
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return LocalCompanionImpl.frbInternalSseDecode(
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
@@ -716,9 +1341,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  EraMode sse_decode_box_autoadd_era_mode(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_era_mode(deserializer));
+  }
+
+  @protected
   FtsCheck sse_decode_box_autoadd_fts_check(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_fts_check(deserializer));
+  }
+
+  @protected
+  RoleProfile sse_decode_box_autoadd_role_profile(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_role_profile(deserializer));
   }
 
   @protected
@@ -731,6 +1370,61 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_u_32(deserializer));
+  }
+
+  @protected
+  UserProfile sse_decode_box_autoadd_user_profile(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_user_profile(deserializer));
+  }
+
+  @protected
+  WorldBlueprint sse_decode_box_autoadd_world_blueprint(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_world_blueprint(deserializer));
+  }
+
+  @protected
+  CareAction sse_decode_care_action(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return CareAction.values[inner];
+  }
+
+  @protected
+  CompanionSnapshot sse_decode_companion_snapshot(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_setupCompleted = sse_decode_bool(deserializer);
+    var var_roleId = sse_decode_String(deserializer);
+    var var_conversationId = sse_decode_String(deserializer);
+    var var_role = sse_decode_role_profile(deserializer);
+    var var_world = sse_decode_world_blueprint(deserializer);
+    var var_user = sse_decode_user_profile(deserializer);
+    var var_state = sse_decode_role_state(deserializer);
+    var var_history = sse_decode_message_page(deserializer);
+    return CompanionSnapshot(
+      setupCompleted: var_setupCompleted,
+      roleId: var_roleId,
+      conversationId: var_conversationId,
+      role: var_role,
+      world: var_world,
+      user: var_user,
+      state: var_state,
+      history: var_history,
+    );
+  }
+
+  @protected
+  EraMode sse_decode_era_mode(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return EraMode.values[inner];
   }
 
   @protected
@@ -780,10 +1474,47 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<LocalMessage> sse_decode_list_local_message(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <LocalMessage>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_local_message(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
     return deserializer.buffer.getUint8List(len_);
+  }
+
+  @protected
+  LocalMessage sse_decode_local_message(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_seq = sse_decode_u_32(deserializer);
+    var var_speaker = sse_decode_String(deserializer);
+    var var_text = sse_decode_String(deserializer);
+    var var_status = sse_decode_String(deserializer);
+    return LocalMessage(
+      seq: var_seq,
+      speaker: var_speaker,
+      text: var_text,
+      status: var_status,
+    );
+  }
+
+  @protected
+  MessagePage sse_decode_message_page(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_messages = sse_decode_list_local_message(deserializer);
+    var var_hasOlder = sse_decode_bool(deserializer);
+    return MessagePage(messages: var_messages, hasOlder: var_hasOlder);
   }
 
   @protected
@@ -823,6 +1554,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_String(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  EraMode? sse_decode_opt_box_autoadd_era_mode(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_era_mode(deserializer));
     } else {
       return null;
     }
@@ -893,6 +1635,57 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RoleAvatar sse_decode_role_avatar(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return RoleAvatar.values[inner];
+  }
+
+  @protected
+  RoleProfile sse_decode_role_profile(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_displayName = sse_decode_String(deserializer);
+    var var_avatarRef = sse_decode_role_avatar(deserializer);
+    var var_identity = sse_decode_String(deserializer);
+    var var_appearance = sse_decode_String(deserializer);
+    var var_personality = sse_decode_String(deserializer);
+    var var_habits = sse_decode_String(deserializer);
+    var var_voice = sse_decode_String(deserializer);
+    var var_boundaries = sse_decode_String(deserializer);
+    var var_revision = sse_decode_u_32(deserializer);
+    return RoleProfile(
+      displayName: var_displayName,
+      avatarRef: var_avatarRef,
+      identity: var_identity,
+      appearance: var_appearance,
+      personality: var_personality,
+      habits: var_habits,
+      voice: var_voice,
+      boundaries: var_boundaries,
+      revision: var_revision,
+    );
+  }
+
+  @protected
+  RoleState sse_decode_role_state(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_mood = sse_decode_u_8(deserializer);
+    var var_energy = sse_decode_u_8(deserializer);
+    var var_satiety = sse_decode_u_8(deserializer);
+    var var_resting = sse_decode_bool(deserializer);
+    var var_paused = sse_decode_bool(deserializer);
+    var var_lastChange = sse_decode_String(deserializer);
+    return RoleState(
+      mood: var_mood,
+      energy: var_energy,
+      satiety: var_satiety,
+      resting: var_resting,
+      paused: var_paused,
+      lastChange: var_lastChange,
+    );
+  }
+
+  @protected
   int sse_decode_u_16(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getUint16();
@@ -916,9 +1709,51 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  UserProfile sse_decode_user_profile(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_preferredName = sse_decode_String(deserializer);
+    var var_bio = sse_decode_String(deserializer);
+    var var_relationship = sse_decode_String(deserializer);
+    var var_communication = sse_decode_String(deserializer);
+    var var_topics = sse_decode_String(deserializer);
+    var var_revision = sse_decode_u_32(deserializer);
+    return UserProfile(
+      preferredName: var_preferredName,
+      bio: var_bio,
+      relationship: var_relationship,
+      communication: var_communication,
+      topics: var_topics,
+      revision: var_revision,
+    );
+  }
+
+  @protected
   BigInt sse_decode_usize(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getBigUint64();
+  }
+
+  @protected
+  WorldBlueprint sse_decode_world_blueprint(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_worldName = sse_decode_String(deserializer);
+    var var_eraMode = sse_decode_opt_box_autoadd_era_mode(deserializer);
+    var var_background = sse_decode_String(deserializer);
+    var var_tone = sse_decode_String(deserializer);
+    var var_rules = sse_decode_String(deserializer);
+    var var_scenes = sse_decode_String(deserializer);
+    var var_relationships = sse_decode_String(deserializer);
+    var var_revision = sse_decode_u_32(deserializer);
+    return WorldBlueprint(
+      worldName: var_worldName,
+      eraMode: var_eraMode,
+      background: var_background,
+      tone: var_tone,
+      rules: var_rules,
+      scenes: var_scenes,
+      relationships: var_relationships,
+      revision: var_revision,
+    );
   }
 
   @protected
@@ -928,6 +1763,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.message, serializer);
+  }
+
+  @protected
+  void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+    LocalCompanion self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as LocalCompanionImpl).frbInternalSseEncode(move: true),
+      serializer,
+    );
   }
 
   @protected
@@ -945,6 +1793,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+    LocalCompanion self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as LocalCompanionImpl).frbInternalSseEncode(move: false),
+      serializer,
+    );
+  }
+
+  @protected
+  void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelVerification(
     ModelVerification self,
     SseSerializer serializer,
@@ -952,6 +1813,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
       (self as ModelVerificationImpl).frbInternalSseEncode(move: false),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+    LocalCompanion self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as LocalCompanionImpl).frbInternalSseEncode(move: null),
       serializer,
     );
   }
@@ -999,12 +1873,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_era_mode(EraMode self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_era_mode(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_fts_check(
     FtsCheck self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_fts_check(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_role_profile(
+    RoleProfile self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_role_profile(self, serializer);
   }
 
   @protected
@@ -1017,6 +1906,52 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_32(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_user_profile(
+    UserProfile self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_user_profile(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_world_blueprint(
+    WorldBlueprint self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_world_blueprint(self, serializer);
+  }
+
+  @protected
+  void sse_encode_care_action(CareAction self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_companion_snapshot(
+    CompanionSnapshot self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.setupCompleted, serializer);
+    sse_encode_String(self.roleId, serializer);
+    sse_encode_String(self.conversationId, serializer);
+    sse_encode_role_profile(self.role, serializer);
+    sse_encode_world_blueprint(self.world, serializer);
+    sse_encode_user_profile(self.user, serializer);
+    sse_encode_role_state(self.state, serializer);
+    sse_encode_message_page(self.history, serializer);
+  }
+
+  @protected
+  void sse_encode_era_mode(EraMode self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
   }
 
   @protected
@@ -1056,6 +1991,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_local_message(
+    List<LocalMessage> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_local_message(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
     SseSerializer serializer,
@@ -1063,6 +2010,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
+  }
+
+  @protected
+  void sse_encode_local_message(LocalMessage self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.seq, serializer);
+    sse_encode_String(self.speaker, serializer);
+    sse_encode_String(self.text, serializer);
+    sse_encode_String(self.status, serializer);
+  }
+
+  @protected
+  void sse_encode_message_page(MessagePage self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_local_message(self.messages, serializer);
+    sse_encode_bool(self.hasOlder, serializer);
   }
 
   @protected
@@ -1100,6 +2063,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_String(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_era_mode(
+    EraMode? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_era_mode(self, serializer);
     }
   }
 
@@ -1162,6 +2138,37 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_role_avatar(RoleAvatar self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_role_profile(RoleProfile self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.displayName, serializer);
+    sse_encode_role_avatar(self.avatarRef, serializer);
+    sse_encode_String(self.identity, serializer);
+    sse_encode_String(self.appearance, serializer);
+    sse_encode_String(self.personality, serializer);
+    sse_encode_String(self.habits, serializer);
+    sse_encode_String(self.voice, serializer);
+    sse_encode_String(self.boundaries, serializer);
+    sse_encode_u_32(self.revision, serializer);
+  }
+
+  @protected
+  void sse_encode_role_state(RoleState self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_8(self.mood, serializer);
+    sse_encode_u_8(self.energy, serializer);
+    sse_encode_u_8(self.satiety, serializer);
+    sse_encode_bool(self.resting, serializer);
+    sse_encode_bool(self.paused, serializer);
+    sse_encode_String(self.lastChange, serializer);
+  }
+
+  @protected
   void sse_encode_u_16(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putUint16(self);
@@ -1185,10 +2192,100 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_user_profile(UserProfile self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.preferredName, serializer);
+    sse_encode_String(self.bio, serializer);
+    sse_encode_String(self.relationship, serializer);
+    sse_encode_String(self.communication, serializer);
+    sse_encode_String(self.topics, serializer);
+    sse_encode_u_32(self.revision, serializer);
+  }
+
+  @protected
   void sse_encode_usize(BigInt self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putBigUint64(self);
   }
+
+  @protected
+  void sse_encode_world_blueprint(
+    WorldBlueprint self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.worldName, serializer);
+    sse_encode_opt_box_autoadd_era_mode(self.eraMode, serializer);
+    sse_encode_String(self.background, serializer);
+    sse_encode_String(self.tone, serializer);
+    sse_encode_String(self.rules, serializer);
+    sse_encode_String(self.scenes, serializer);
+    sse_encode_String(self.relationships, serializer);
+    sse_encode_u_32(self.revision, serializer);
+  }
+}
+
+@sealed
+class LocalCompanionImpl extends RustOpaque implements LocalCompanion {
+  // Not to be used by end users
+  LocalCompanionImpl.frbInternalDcoDecode(List<dynamic> wire)
+    : super.frbInternalDcoDecode(wire, _kStaticData);
+
+  // Not to be used by end users
+  LocalCompanionImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative)
+    : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+  static final _kStaticData = RustArcStaticData(
+    rustArcIncrementStrongCount:
+        RustLib.instance.api.rust_arc_increment_strong_count_LocalCompanion,
+    rustArcDecrementStrongCount:
+        RustLib.instance.api.rust_arc_decrement_strong_count_LocalCompanion,
+    rustArcDecrementStrongCountPtr:
+        RustLib.instance.api.rust_arc_decrement_strong_count_LocalCompanionPtr,
+  );
+
+  Future<CompanionSnapshot> completeSetup() => RustLib.instance.api
+      .crateApiCompanionLocalCompanionCompleteSetup(that: this);
+
+  Future<MessagePage> messagesBefore({required int beforeSeq}) =>
+      RustLib.instance.api.crateApiCompanionLocalCompanionMessagesBefore(
+        that: this,
+        beforeSeq: beforeSeq,
+      );
+
+  Future<RoleState> recordCare({
+    required String eventId,
+    required CareAction action,
+  }) => RustLib.instance.api.crateApiCompanionLocalCompanionRecordCare(
+    that: this,
+    eventId: eventId,
+    action: action,
+  );
+
+  Future<RoleProfile> resetRoleProfile() => RustLib.instance.api
+      .crateApiCompanionLocalCompanionResetRoleProfile(that: this);
+
+  Future<RoleProfile> saveRoleProfile({required RoleProfile profile}) =>
+      RustLib.instance.api.crateApiCompanionLocalCompanionSaveRoleProfile(
+        that: this,
+        profile: profile,
+      );
+
+  Future<UserProfile> saveUserProfile({required UserProfile profile}) =>
+      RustLib.instance.api.crateApiCompanionLocalCompanionSaveUserProfile(
+        that: this,
+        profile: profile,
+      );
+
+  Future<WorldBlueprint> saveWorldBlueprint({
+    required WorldBlueprint profile,
+  }) => RustLib.instance.api.crateApiCompanionLocalCompanionSaveWorldBlueprint(
+    that: this,
+    profile: profile,
+  );
+
+  Future<CompanionSnapshot> snapshot() =>
+      RustLib.instance.api.crateApiCompanionLocalCompanionSnapshot(that: this);
 }
 
 @sealed

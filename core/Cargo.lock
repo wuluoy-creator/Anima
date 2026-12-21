@@ -75,6 +75,7 @@ dependencies = [
 name = "anima-core"
 version = "0.1.0"
 dependencies = [
+ "libc",
  "rquickjs",
  "rusqlite",
  "serde",

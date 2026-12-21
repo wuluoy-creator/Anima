@@ -4,6 +4,7 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api.dart';
+import 'api/companion.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi' as ffi;
@@ -19,11 +20,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   });
 
   CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_LocalCompanionPtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanionPtr;
+
+  CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_ModelVerificationPtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelVerificationPtr;
 
   @protected
   AnyhowException dco_decode_AnyhowException(dynamic raw);
+
+  @protected
+  LocalCompanion
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+    dynamic raw,
+  );
 
   @protected
   ModelVerification
@@ -32,8 +43,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LocalCompanion
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+    dynamic raw,
+  );
+
+  @protected
   ModelVerification
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelVerification(
+    dynamic raw,
+  );
+
+  @protected
+  LocalCompanion
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
     dynamic raw,
   );
 
@@ -55,13 +78,34 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool dco_decode_bool(dynamic raw);
 
   @protected
+  EraMode dco_decode_box_autoadd_era_mode(dynamic raw);
+
+  @protected
   FtsCheck dco_decode_box_autoadd_fts_check(dynamic raw);
+
+  @protected
+  RoleProfile dco_decode_box_autoadd_role_profile(dynamic raw);
 
   @protected
   int dco_decode_box_autoadd_u_16(dynamic raw);
 
   @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  UserProfile dco_decode_box_autoadd_user_profile(dynamic raw);
+
+  @protected
+  WorldBlueprint dco_decode_box_autoadd_world_blueprint(dynamic raw);
+
+  @protected
+  CareAction dco_decode_care_action(dynamic raw);
+
+  @protected
+  CompanionSnapshot dco_decode_companion_snapshot(dynamic raw);
+
+  @protected
+  EraMode dco_decode_era_mode(dynamic raw);
 
   @protected
   FtsCheck dco_decode_fts_check(dynamic raw);
@@ -79,7 +123,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<String> dco_decode_list_String(dynamic raw);
 
   @protected
+  List<LocalMessage> dco_decode_list_local_message(dynamic raw);
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  LocalMessage dco_decode_local_message(dynamic raw);
+
+  @protected
+  MessagePage dco_decode_message_page(dynamic raw);
 
   @protected
   ModelCheck dco_decode_model_check(dynamic raw);
@@ -92,6 +145,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  EraMode? dco_decode_opt_box_autoadd_era_mode(dynamic raw);
 
   @protected
   FtsCheck? dco_decode_opt_box_autoadd_fts_check(dynamic raw);
@@ -112,6 +168,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ReplyUpdateKind dco_decode_reply_update_kind(dynamic raw);
 
   @protected
+  RoleAvatar dco_decode_role_avatar(dynamic raw);
+
+  @protected
+  RoleProfile dco_decode_role_profile(dynamic raw);
+
+  @protected
+  RoleState dco_decode_role_state(dynamic raw);
+
+  @protected
   int dco_decode_u_16(dynamic raw);
 
   @protected
@@ -124,10 +189,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void dco_decode_unit(dynamic raw);
 
   @protected
+  UserProfile dco_decode_user_profile(dynamic raw);
+
+  @protected
   BigInt dco_decode_usize(dynamic raw);
 
   @protected
+  WorldBlueprint dco_decode_world_blueprint(dynamic raw);
+
+  @protected
   AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer);
+
+  @protected
+  LocalCompanion
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ModelVerification
@@ -136,8 +213,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LocalCompanion
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ModelVerification
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelVerification(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  LocalCompanion
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
     SseDeserializer deserializer,
   );
 
@@ -159,13 +248,36 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  EraMode sse_decode_box_autoadd_era_mode(SseDeserializer deserializer);
+
+  @protected
   FtsCheck sse_decode_box_autoadd_fts_check(SseDeserializer deserializer);
+
+  @protected
+  RoleProfile sse_decode_box_autoadd_role_profile(SseDeserializer deserializer);
 
   @protected
   int sse_decode_box_autoadd_u_16(SseDeserializer deserializer);
 
   @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  UserProfile sse_decode_box_autoadd_user_profile(SseDeserializer deserializer);
+
+  @protected
+  WorldBlueprint sse_decode_box_autoadd_world_blueprint(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CareAction sse_decode_care_action(SseDeserializer deserializer);
+
+  @protected
+  CompanionSnapshot sse_decode_companion_snapshot(SseDeserializer deserializer);
+
+  @protected
+  EraMode sse_decode_era_mode(SseDeserializer deserializer);
 
   @protected
   FtsCheck sse_decode_fts_check(SseDeserializer deserializer);
@@ -183,7 +295,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<String> sse_decode_list_String(SseDeserializer deserializer);
 
   @protected
+  List<LocalMessage> sse_decode_list_local_message(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  LocalMessage sse_decode_local_message(SseDeserializer deserializer);
+
+  @protected
+  MessagePage sse_decode_message_page(SseDeserializer deserializer);
 
   @protected
   ModelCheck sse_decode_model_check(SseDeserializer deserializer);
@@ -196,6 +319,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  EraMode? sse_decode_opt_box_autoadd_era_mode(SseDeserializer deserializer);
 
   @protected
   FtsCheck? sse_decode_opt_box_autoadd_fts_check(SseDeserializer deserializer);
@@ -216,6 +342,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ReplyUpdateKind sse_decode_reply_update_kind(SseDeserializer deserializer);
 
   @protected
+  RoleAvatar sse_decode_role_avatar(SseDeserializer deserializer);
+
+  @protected
+  RoleProfile sse_decode_role_profile(SseDeserializer deserializer);
+
+  @protected
+  RoleState sse_decode_role_state(SseDeserializer deserializer);
+
+  @protected
   int sse_decode_u_16(SseDeserializer deserializer);
 
   @protected
@@ -228,11 +363,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_decode_unit(SseDeserializer deserializer);
 
   @protected
+  UserProfile sse_decode_user_profile(SseDeserializer deserializer);
+
+  @protected
   BigInt sse_decode_usize(SseDeserializer deserializer);
+
+  @protected
+  WorldBlueprint sse_decode_world_blueprint(SseDeserializer deserializer);
 
   @protected
   void sse_encode_AnyhowException(
     AnyhowException self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+    LocalCompanion self,
     SseSerializer serializer,
   );
 
@@ -245,8 +393,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+    LocalCompanion self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelVerification(
     ModelVerification self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+    LocalCompanion self,
     SseSerializer serializer,
   );
 
@@ -270,8 +432,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_era_mode(EraMode self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_fts_check(
     FtsCheck self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_role_profile(
+    RoleProfile self,
     SseSerializer serializer,
   );
 
@@ -280,6 +451,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_user_profile(
+    UserProfile self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_world_blueprint(
+    WorldBlueprint self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_care_action(CareAction self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_companion_snapshot(
+    CompanionSnapshot self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_era_mode(EraMode self, SseSerializer serializer);
 
   @protected
   void sse_encode_fts_check(FtsCheck self, SseSerializer serializer);
@@ -297,10 +492,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_local_message(
+    List<LocalMessage> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_local_message(LocalMessage self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_message_page(MessagePage self, SseSerializer serializer);
 
   @protected
   void sse_encode_model_check(ModelCheck self, SseSerializer serializer);
@@ -319,6 +526,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_era_mode(
+    EraMode? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_fts_check(
@@ -345,6 +558,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_role_avatar(RoleAvatar self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_role_profile(RoleProfile self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_role_state(RoleState self, SseSerializer serializer);
+
+  @protected
   void sse_encode_u_16(int self, SseSerializer serializer);
 
   @protected
@@ -357,7 +579,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_unit(void self, SseSerializer serializer);
 
   @protected
+  void sse_encode_user_profile(UserProfile self, SseSerializer serializer);
+
+  @protected
   void sse_encode_usize(BigInt self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_world_blueprint(
+    WorldBlueprint self,
+    SseSerializer serializer,
+  );
 }
 
 // Section: wire_class
@@ -373,6 +604,40 @@ class RustLibWire implements BaseWire {
   /// The symbols are looked up in [dynamicLibrary].
   RustLibWire(ffi.DynamicLibrary dynamicLibrary)
     : _lookup = dynamicLibrary.lookup;
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanionPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_anima_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanionPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanionPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_anima_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanion =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalCompanionPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 
   void
   rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelVerification(

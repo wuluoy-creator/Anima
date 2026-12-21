@@ -28,8 +28,7 @@ void main() {
   testWidgets('Android M0: reconnect, stop and run native probes', (
     tester,
   ) async {
-    app.main();
-    await tester.pump();
+    await tester.pumpWidget(const app.AnimaApp(openDebugProbes: true));
     await waitFor(tester, () => byKey('open-reply').evaluate().isNotEmpty);
     await tester.tap(byKey('open-reply'));
     await tester.pumpAndSettle();
