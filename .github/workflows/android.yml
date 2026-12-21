@@ -70,11 +70,32 @@ jobs:
           LIBCLANG_PATH: /usr/lib/llvm-18/lib
         run: bash apps/mobile/android/build-rust-debug.sh
       - name: Analyze Flutter and build APK
+        shell: bash
         working-directory: apps/mobile
         run: |
           flutter pub get --enforce-lockfile
           flutter analyze --no-pub
-          flutter build apk --debug --no-pub --target-platform android-arm64,android-x64
+
+          build_log=$(mktemp)
+          trap 'rm -f "$build_log"' EXIT
+          for attempt in 1 2 3; do
+            if flutter build apk --debug --no-pub --target-platform android-arm64,android-x64 2>&1 | tee "$build_log"; then
+              break
+            else
+              status=$?
+            fi
+            # Classify the last Gradle failure, not one Flutter already retried.
+            if [[ $attempt == 3 ]] || ! awk '
+              /Retrying Gradle Build:|FAILURE: Build failed with an exception/ { limited = 0 }
+              /Could not GET .*https:\/\/repo[.]maven[.]apache[.]org\/maven2\/.*Received status code 429([[:space:]]|$)/ { limited = 1 }
+              END { exit !limited }
+            ' "$build_log"; then
+              exit "$status"
+            fi
+            delay=$((attempt * 60))
+            printf 'Maven Central returned HTTP 429. Retrying the APK build in %s seconds.\n' "$delay"
+            sleep "$delay"
+          done
       - name: Check APK identity, ABIs and 16 KB alignment
         shell: bash
         run: |
