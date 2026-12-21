@@ -1,6 +1,6 @@
 # 模型接口完善方案 · 配置、流式合约与验收
 
-状态：v0.1 开发基线草案。M0 的 Chat Completions HTTPS/SSE 适配器位于 [`core/crates/provider/`](../core/crates/provider/)，用于独立的接口验证。Android 调试包可在「验证模型接口」发起一次真实请求；日常模拟回复仍使用 Fake Provider。真实服务的兼容性待实测确认。
+状态：v0.1 开发基线草案。M0 的 Chat Completions HTTPS/SSE 适配器位于 [`core/crates/provider/`](../core/crates/provider/)，用于独立的接口验证。Android 调试包可在「验证模型接口」发起一次真实请求；日常模拟回复仍使用 Fake Provider。用户已确认一家真实服务的短文本流式验证通过，具体配置见[兼容记录](#测试分层与兼容记录)。
 
 配套文档：[产品需求](product.md) · [技术架构](architecture.md) · [开发路线与验收](roadmap.md)
 
@@ -112,6 +112,8 @@ M0 先用 Fake Provider 贯通桥接，再验收实际适配器。M1 完成设�
 在 `Anima Debug` 首页选择「验证模型接口」，填入服务商文档给出的 HTTPS API 根地址（保留网关路径或 `/v1`，不填 `/chat/completions`）、原始模型 ID 和密钥，并选择该服务支持的输出上限字段。点击「验证模型」只发送一次「只输出 OK。」，输出上限为 64 tokens，可能计费。密钥提交后清空，不持久化；停止等待不能撤回已发出的请求。记录时只记服务、模型、所选字段、终态和用量是否返回，不附密钥或响应正文。
 
 也可从 `core/` 运行 `cargo run --locked -p anima-provider --example verify`。仅在确认目标和可能费用后在本机设置 `ANIMA_VERIFY=1`、`ANIMA_VERIFY_API_BASE`、`ANIMA_VERIFY_MODEL`、`ANIMA_VERIFY_OUTPUT_FIELD`（`max_completion_tokens` 或 `max_tokens`）和 `ANIMA_VERIFY_API_KEY`。该命令只发送「只输出 OK。」并报告脱敏的终态和用量状态；不在 CI 中配置真实 Key。受控端点可通过 `ANIMA_VERIFY_CA_PEM` 指定测试 CA 文件，仍校验服务器证书与主机名。
+
+**2026-12-22 用户确认：** `Anima Debug` 的「验证模型接口」通过（对应构建 `5795fc3`）。OpenAI 兼容 Chat Completions 使用 HTTPS/Bearer 发送固定样本「只输出 OK。」，收到非空 SSE 文本并以 `stop` 和 `[DONE]` 正常结算。服务商、脱敏 API 根地址、模型 ID、实际选用的输出上限字段及用量状态未提供，待补录后再列入具体服务和模型的兼容清单；模型列表不在本次验证范围内。
 
 ### 可复现用例
 

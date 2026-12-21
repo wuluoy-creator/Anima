@@ -35,7 +35,17 @@ M0 的验证界面只追踪命令和事件，首次设置引导在 M1 实现。M
 - [Android 工作流](../.github/workflows/android.yml) 在提交到 `main`、提交 PR 或手动运行时编译 `arm64-v8a` / `x86_64` 通用调试包。GitHub Actions 的 `anima-debug` 产物包含 `anima-debug.apk`、APK 标识与版本、原生段和压缩包对齐检查及工具链信息。手动勾选 `run_emulators` 会在 API 31 和 16 KB 系统镜像安装该 APK，再用同一 Rust 库运行离线集成测试；设备日志记录冷启动、停止响应、运行 ID 与序号、SQLite 命中和 JS 退出原因。
 - Linux arm64 宿主已验证生成式 FFI、离线回复重订阅与停止、随包 JS 正常及超限恢复、SQLite 3.51.1 的中文 FTS5 样本命中。预期和实际来源均为「窗台薄荷」；超时及内存测试分别返回 `js_timeout` 和 `js_memory_limit`。宿主结果不能替代 Android 结果。
 - 受控 HTTPS 联调：使用本机测试 CA 和固定合成文本，已验证版本前缀、Bearer 鉴权、SSE 终态和禁止重定向；测试不访问真实模型提供方。复现方法见[模型接口验收](model-interface.md#6-实施与验收)。
-- 待验证：GitHub 产物及两个模拟器结果、`arm64-v8a` 真机安装和调用、真实模型提供方兼容记录。未通过这些检查前，M0 不标为验收完成。
+- GitHub Actions [构建 50844446624](https://github.com/wuluoy-creator/Anima/actions/runs/50844446624)：提交 `f54aba1` 的双 ABI 调试 APK 已上传，包标识、签名和 16 KB 静态对齐检查通过；本次未运行模拟器。
+- Android 真机测试：用户确认通过。2026-12-22 的截图显示调试包已启动并调用 Rust，原生探针报告进程页大小为 `4096 B`。SQLite 3.51.1 的 FTS5 预期和实际均命中「窗台薄荷」；随包 JS 样本输出 `- [ ] 准备议程` 和 `- [x] 确认时间`，超时与内存限额分别返回 `js_timeout`、`js_memory_limit`，随后正常样本仍通过。
+- 同组截图的流式正常路径：`run_id = 2`，序号 `0` 为 `snapshot running`，`1`–`3` 为 `delta running`，`4` 为唯一可见的 `terminal completed`；正文为「这是一段离线模拟回复。验证完成。」。设备型号、Android 版本、ABI 和所装 APK 对应的提交号未提供；切页重订阅和停止后迟到事件的详细记录见模拟器结果。
+- GitHub Actions [模拟器运行 50847282826](https://github.com/wuluoy-creator/Anima/actions/runs/50847282826)：提交 `f54aba1` 的调试 APK 在两种 `x86_64` 镜像均安装并启动成功。集成测试启用飞行模式，使用从该 APK 提取的 Rust 库；两个环境都确认 `run_id = 1` 切页后以序号 `1` 的快照接续，到序号 `4` 只完成一次，`run_id = 2` 在序号 `2` 停止，等待迟到事件并重进页面后仍保留原片段。两边内核和 App 报告的页大小一致，SQLite 3.51.1 FTS5 均命中「窗台薄荷」，随包 JS 正常输出、超时、内存超限和后续恢复均通过。每个镜像的 `flutter test` 在完成全部断言后报告一次用正式包名清理失败的警告，两个任务均成功。
+
+| 模拟器镜像 | 内核与进程页大小 | 冷启动 Activity 耗时中位数（`am start -W`，各 10 次） | 从停止到显示终态（各 1 次） |
+| --- | ---: | ---: | ---: |
+| Android 12 / API 31（`SE1A.220826.008`） | 4096 B | 2511 ms | 63 ms |
+| Android 15 / API 35（`AE3A.240806.043`） | 16384 B | 2115 ms | 61 ms |
+
+- 真实模型联调：2026-12-22 用户确认新版 `Anima Debug` 的「验证模型接口」通过。对应 [GitHub Actions 构建 50853547121](https://github.com/wuluoy-creator/Anima/actions/runs/50853547121)（提交 `5795fc3`）；固定短文本请求收到可用的 SSE 文本并正常结束（`stop` 和 `[DONE]`）。M0 关键实测已通过；具体服务和模型参数尚待补录，见[兼容记录](model-interface.md#测试分层与兼容记录)。
 
 ### M1 实施顺序
 
