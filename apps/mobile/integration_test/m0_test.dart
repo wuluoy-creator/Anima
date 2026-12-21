@@ -114,5 +114,45 @@ void main() {
     expect(report, contains('JS 超时: 通过 (js_timeout)'));
     expect(report, contains('JS 内存: 通过 (js_memory_limit)'));
     expect(report, contains('JS 后续调用: 通过'));
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(byKey('open-model-verification'));
+    await tester.pumpAndSettle();
+    final verify = byKey('verify-model');
+    await tester.ensureVisible(verify);
+    await tester.tap(verify);
+    await tester.pump();
+    expect(find.text('请输入 API 根地址'), findsOneWidget);
+    expect(find.text('请输入 API Key'), findsOneWidget);
+    expect(byKey('model-report'), findsNothing);
+
+    await tester.ensureVisible(byKey('model-api-base'));
+    await tester.enterText(byKey('model-api-base'), 'http://example.test/v1');
+    await tester.ensureVisible(byKey('model-id'));
+    await tester.enterText(byKey('model-id'), 'fixture-model');
+    await tester.ensureVisible(byKey('model-api-key'));
+    await tester.enterText(byKey('model-api-key'), 'fixture-token');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(verify);
+    await tester.tap(verify);
+    await waitFor(tester, () => byKey('model-report').evaluate().isNotEmpty);
+    final modelReport = selectable(tester, 'model-report');
+    expect(modelReport, contains('invalid_api_base'));
+    expect(modelReport, isNot(contains('fixture-token')));
+    await tester.ensureVisible(byKey('model-api-key'));
+    expect(
+      tester
+          .widget<EditableText>(
+            find.descendant(
+              of: byKey('model-api-key'),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .controller
+          .text,
+      isEmpty,
+    );
   });
 }

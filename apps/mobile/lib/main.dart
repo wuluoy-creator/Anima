@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'model_verification_page.dart';
 import 'src/rust/api.dart' as rust;
 import 'src/rust/frb_generated.dart';
 
@@ -40,7 +42,7 @@ class _AnimaAppState extends State<AnimaApp> {
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 8),
-                const Text('所有验证均使用固定样本，可离线运行。'),
+                const Text('流式验证和原生探针可离线使用。'),
                 const SizedBox(height: 20),
                 FilledButton(
                   key: const Key('open-reply'),
@@ -56,6 +58,16 @@ class _AnimaAppState extends State<AnimaApp> {
                   ),
                   child: const Text('打开原生探针'),
                 ),
+                if (kDebugMode)
+                  OutlinedButton(
+                    key: const Key('open-model-verification'),
+                    onPressed: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => const ModelVerificationPage(),
+                      ),
+                    ),
+                    child: const Text('验证模型接口'),
+                  ),
               ],
             ),
             _ => const Center(child: Text('正在初始化 Rust 核心…')),

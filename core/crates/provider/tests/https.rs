@@ -5,9 +5,10 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anima_provider::{
-    ApiBase, ChatCompletions, ErrorCode, EventKind, Failure, FinishReason, Message, ModelEvent,
-    ModelRequest, ModelStream, ModelTarget, Options, OutputLimit, Purpose, Role, StartError,
-    TimeoutStage, Timeouts, Usage,
+    verify_chat_completions, ApiBase, ChatCompletions, ErrorCode, EventKind, Failure, FinishReason,
+    Message, ModelEvent, ModelRequest, ModelStream, ModelTarget, Options, OutputLimit, Purpose,
+    Role, StartError, TimeoutStage, Timeouts, Usage, VerificationError, VerificationOutcome,
+    VerificationOutputField,
 };
 use rcgen::{BasicConstraints, CertificateParams, ExtendedKeyUsagePurpose, IsCa, KeyPair};
 use rustls::pki_types::PrivatePkcs8KeyDer;
@@ -17,9 +18,11 @@ use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::oneshot;
 use tokio::time::{sleep, timeout};
 use tokio_rustls::{server::TlsStream, TlsAcceptor};
+use tokio_util::sync::CancellationToken;
 
 const KEY: &str = "synthetic-bearer-marker";
 const INPUT: &str = "合成输入标记";
+const VERIFY_MODEL: &str = "Synthetic/Case-Sensitive-Model";
 const PRIVATE_BODY: &str = "synthetic-response-marker";
 const GUARD: Duration = Duration::from_secs(5);
 const QUIET: Duration = Duration::from_millis(70);
@@ -97,6 +100,13 @@ impl LocalTls {
         ApiBase::parse(&self.root).unwrap()
     }
 
+    fn options(&self) -> Options {
+        Options {
+            root_ca_pem: Some(self.root_ca_pem.clone()),
+            ..Options::default()
+        }
+    }
+
     fn provider(&self, timeouts: Timeouts) -> ChatCompletions {
         ChatCompletions::new(
             "local",
@@ -104,7 +114,7 @@ impl LocalTls {
             || Some(KEY.to_owned()),
             Options {
                 timeouts,
-                root_ca_pem: Some(self.root_ca_pem.clone()),
+                ..self.options()
             },
         )
         .unwrap()
@@ -336,6 +346,218 @@ async fn posts_the_exact_request_to_the_prefixed_path() {
             ],
         );
     }
+    local.assert_quiet().await;
+}
+
+#[tokio::test]
+async fn verification_posts_only_the_synthetic_request_and_returns_no_text() {
+    let local = LocalTls::bind().await;
+    let delta = json!({"choices": [{"index": 0, "delta": {"content": PRIVATE_BODY}}]});
+    let usage = json!({
+        "choices": [],
+        "usage": {"prompt_tokens": 5, "completion_tokens": 2, "total_tokens": 7}
+    });
+    let deltas = format!("data: {delta}\n\n").repeat(10);
+    let sse = format!("{deltas}{STOP}data: {usage}\n\n{DONE}");
+    let root = format!("{}/", local.root);
+    for (output_field, field_name) in [
+        (
+            VerificationOutputField::MaxCompletionTokens,
+            "max_completion_tokens",
+        ),
+        (VerificationOutputField::MaxTokens, "max_tokens"),
+    ] {
+        let verify = verify_chat_completions(
+            &root,
+            VERIFY_MODEL.to_owned(),
+            KEY.to_owned(),
+            output_field,
+            local.options(),
+            CancellationToken::new(),
+        );
+        let (incoming, outcome) = tokio::join!(
+            serve_bytes(&local, "200 OK", "text/event-stream", "", sse.as_bytes()),
+            timeout(GUARD, verify),
+        );
+        assert_eq!(
+            incoming.line,
+            "POST /gateway/anima/v1/chat/completions HTTP/1.1"
+        );
+        let auth = incoming.header_values("authorization");
+        assert!(
+            auth.len() == 1 && auth[0] == format!("Bearer {KEY}"),
+            "one synthetic Bearer header"
+        );
+        assert_eq!(incoming.header_values("accept"), ["text/event-stream"]);
+        assert_eq!(incoming.header_values("content-type"), ["application/json"]);
+        let expected = json!({
+            "model": VERIFY_MODEL,
+            "stream": true,
+            "messages": [{"role": "user", "content": "只输出 OK。"}],
+            (field_name): 64
+        });
+        assert!(
+            incoming.body == expected,
+            "exact synthetic verification payload"
+        );
+        let outcome = outcome.unwrap().unwrap();
+        assert_eq!(
+            outcome,
+            VerificationOutcome::Finished {
+                reason: FinishReason::Stop,
+                usage: Some(Usage {
+                    prompt_tokens: 5,
+                    completion_tokens: 2,
+                    total_tokens: 7,
+                }),
+            }
+        );
+        assert!(!format!("{outcome:?}").contains(PRIVATE_BODY));
+        local.assert_quiet().await;
+    }
+}
+
+#[tokio::test]
+async fn verification_returns_redacted_http_failure_without_retrying() {
+    let local = LocalTls::bind().await;
+    let body = json!({"error": {
+        "code": "insufficient_quota",
+        "message": format!("{KEY} {PRIVATE_BODY}"),
+    }})
+    .to_string();
+    let verify = verify_chat_completions(
+        &local.root,
+        VERIFY_MODEL.to_owned(),
+        KEY.to_owned(),
+        VerificationOutputField::MaxTokens,
+        local.options(),
+        CancellationToken::new(),
+    );
+    let (_, outcome) = tokio::join!(
+        serve_bytes(
+            &local,
+            "429 Too Many Requests",
+            "application/json",
+            "Retry-After: 9\r\n",
+            body.as_bytes(),
+        ),
+        timeout(GUARD, verify),
+    );
+    let outcome = outcome.unwrap().unwrap();
+    assert_eq!(
+        outcome,
+        VerificationOutcome::Failed(Failure {
+            code: ErrorCode::QuotaExhausted,
+            http_status: Some(429),
+            timeout_stage: None,
+            retry_after: Some(Duration::from_secs(9)),
+        })
+    );
+    let diagnostic = format!("{outcome:?}");
+    assert!(!diagnostic.contains(KEY) && !diagnostic.contains(PRIVATE_BODY));
+    local.assert_quiet().await;
+}
+
+#[tokio::test]
+async fn verification_rejects_a_trusted_certificate_for_the_wrong_name() {
+    let local = LocalTls::bind_with_name("localhost").await;
+    let reject = timeout(GUARD, async {
+        let (tcp, _) = local.listener.accept().await.unwrap();
+        assert!(local.acceptor.accept(tcp).await.is_err());
+    });
+    let verify = verify_chat_completions(
+        &local.root,
+        VERIFY_MODEL.to_owned(),
+        KEY.to_owned(),
+        VerificationOutputField::MaxTokens,
+        local.options(),
+        CancellationToken::new(),
+    );
+    let (rejected, outcome) = tokio::join!(reject, timeout(GUARD, verify));
+    rejected.unwrap();
+    assert_eq!(
+        outcome.unwrap(),
+        Ok(VerificationOutcome::Failed(Failure {
+            code: ErrorCode::Tls,
+            http_status: None,
+            timeout_stage: None,
+            retry_after: None,
+        }))
+    );
+    local.assert_quiet().await;
+}
+
+#[tokio::test]
+async fn verification_rejects_invalid_configuration_without_connecting() {
+    let local = LocalTls::bind().await;
+    let operation_url = format!("{}/chat/completions", local.root);
+    for (api_base, model, options, expected) in [
+        (
+            operation_url.as_str(),
+            VERIFY_MODEL,
+            local.options(),
+            VerificationError::InvalidApiBase,
+        ),
+        (
+            local.root.as_str(),
+            " \t",
+            local.options(),
+            VerificationError::InvalidModelId,
+        ),
+        (
+            local.root.as_str(),
+            VERIFY_MODEL,
+            Options {
+                root_ca_pem: Some(Vec::new()),
+                ..Options::default()
+            },
+            VerificationError::ClientSetup,
+        ),
+    ] {
+        let verify = verify_chat_completions(
+            api_base,
+            model.to_owned(),
+            KEY.to_owned(),
+            VerificationOutputField::MaxTokens,
+            options,
+            CancellationToken::new(),
+        );
+        assert_eq!(timeout(GUARD, verify).await.unwrap(), Err(expected));
+    }
+    local.assert_quiet().await;
+}
+
+#[tokio::test]
+async fn verification_precancel_does_not_send_and_active_cancel_closes_the_stream() {
+    let local = LocalTls::bind().await;
+    let token = CancellationToken::new();
+    token.cancel();
+    let verify = |token| {
+        verify_chat_completions(
+            &local.root,
+            VERIFY_MODEL.to_owned(),
+            KEY.to_owned(),
+            VerificationOutputField::MaxTokens,
+            local.options(),
+            token,
+        )
+    };
+    assert_eq!(
+        timeout(GUARD, verify(token)).await.unwrap(),
+        Ok(VerificationOutcome::Cancelled)
+    );
+    local.assert_quiet().await;
+
+    let token = CancellationToken::new();
+    let server = async {
+        let (mut tls, _) = local.accept().await;
+        sse_head(&mut tls).await;
+        chunk(&mut tls, TEXT.as_bytes()).await.unwrap();
+        token.cancel();
+        assert_connection_closed(&mut tls).await;
+    };
+    let (_, outcome) = tokio::join!(server, timeout(GUARD, verify(token.clone())));
+    assert_eq!(outcome.unwrap(), Ok(VerificationOutcome::Cancelled));
     local.assert_quiet().await;
 }
 

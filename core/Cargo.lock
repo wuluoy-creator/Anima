@@ -65,8 +65,10 @@ name = "anima-bridge"
 version = "0.1.0"
 dependencies = [
  "anima-core",
+ "anima-provider",
  "flutter_rust_bridge",
  "libc",
+ "tokio-util",
 ]
 
 [[package]]

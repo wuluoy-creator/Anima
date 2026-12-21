@@ -3,6 +3,12 @@ use std::thread;
 
 use anima_core::fake_reply::{FakeReplies, Phase, UpdateKind};
 use anima_core::probes;
+use anima_provider::{
+    verify_chat_completions, FinishReason, Options, TimeoutStage, VerificationOutcome,
+    VerificationOutputField,
+};
+use flutter_rust_bridge::frb;
+use tokio_util::sync::CancellationToken;
 
 use crate::frb_generated::StreamSink;
 
@@ -43,6 +49,99 @@ pub enum JsCase {
 pub struct JsCheck {
     pub markdown: Option<String>,
     pub failure_code: Option<String>,
+}
+
+pub enum ModelOutputField {
+    MaxCompletionTokens,
+    MaxTokens,
+}
+
+pub enum ModelCheckStatus {
+    Completed,
+    Truncated,
+    Failed,
+    Cancelled,
+}
+
+pub struct ModelCheck {
+    pub status: ModelCheckStatus,
+    pub failure_code: Option<String>,
+    pub http_status: Option<u16>,
+    pub timeout_stage: Option<String>,
+    pub usage_reported: bool,
+}
+
+#[frb(opaque)]
+pub struct ModelVerification {
+    cancellation: CancellationToken,
+}
+
+#[frb(sync)]
+pub fn create_model_verification() -> ModelVerification {
+    ModelVerification {
+        cancellation: CancellationToken::new(),
+    }
+}
+
+impl ModelVerification {
+    #[frb(sync)]
+    pub fn cancel(&self) {
+        self.cancellation.cancel();
+    }
+
+    pub async fn verify(
+        &self,
+        api_base: String,
+        model_id: String,
+        api_key: String,
+        output_field: ModelOutputField,
+    ) -> ModelCheck {
+        let output_field = match output_field {
+            ModelOutputField::MaxCompletionTokens => VerificationOutputField::MaxCompletionTokens,
+            ModelOutputField::MaxTokens => VerificationOutputField::MaxTokens,
+        };
+        let mut check = ModelCheck {
+            status: ModelCheckStatus::Failed,
+            failure_code: None,
+            http_status: None,
+            timeout_stage: None,
+            usage_reported: false,
+        };
+        match verify_chat_completions(
+            &api_base,
+            model_id,
+            api_key,
+            output_field,
+            Options::default(),
+            self.cancellation.clone(),
+        )
+        .await
+        {
+            Ok(VerificationOutcome::Finished { reason, usage }) => {
+                check.status = match reason {
+                    FinishReason::Stop => ModelCheckStatus::Completed,
+                    FinishReason::Length => ModelCheckStatus::Truncated,
+                };
+                check.usage_reported = usage.is_some();
+            }
+            Ok(VerificationOutcome::Failed(failure)) => {
+                check.failure_code = Some(failure.code.as_str().into());
+                check.http_status = failure.http_status;
+                check.timeout_stage = failure.timeout_stage.map(|stage| {
+                    match stage {
+                        TimeoutStage::Connect => "connect",
+                        TimeoutStage::FirstText => "first_text",
+                        TimeoutStage::Idle => "idle",
+                        TimeoutStage::Total => "total",
+                    }
+                    .into()
+                });
+            }
+            Ok(VerificationOutcome::Cancelled) => check.status = ModelCheckStatus::Cancelled,
+            Err(error) => check.failure_code = Some(error.as_str().into()),
+        }
+        check
+    }
 }
 
 pub fn current_fake_run_id() -> Option<u32> {

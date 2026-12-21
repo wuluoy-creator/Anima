@@ -8,6 +8,9 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `check_limit`
 
+ModelVerification createModelVerification() =>
+    RustLib.instance.api.crateApiCreateModelVerification();
+
 Future<int?> currentFakeRunId() =>
     RustLib.instance.api.crateApiCurrentFakeRunId();
 
@@ -25,6 +28,18 @@ Future<JsCheck> checkJs({required JsCase testCase}) =>
     RustLib.instance.api.crateApiCheckJs(testCase: testCase);
 
 Future<int?> nativePageSize() => RustLib.instance.api.crateApiNativePageSize();
+
+// Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ModelVerification>>
+abstract class ModelVerification implements RustOpaqueInterface {
+  void cancel();
+
+  Future<ModelCheck> verify({
+    required String apiBase,
+    required String modelId,
+    required String apiKey,
+    required ModelOutputField outputField,
+  });
+}
 
 class FtsCheck {
   final String sqliteVersion;
@@ -70,6 +85,45 @@ class JsCheck {
           markdown == other.markdown &&
           failureCode == other.failureCode;
 }
+
+class ModelCheck {
+  final ModelCheckStatus status;
+  final String? failureCode;
+  final int? httpStatus;
+  final String? timeoutStage;
+  final bool usageReported;
+
+  const ModelCheck({
+    required this.status,
+    this.failureCode,
+    this.httpStatus,
+    this.timeoutStage,
+    required this.usageReported,
+  });
+
+  @override
+  int get hashCode =>
+      status.hashCode ^
+      failureCode.hashCode ^
+      httpStatus.hashCode ^
+      timeoutStage.hashCode ^
+      usageReported.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ModelCheck &&
+          runtimeType == other.runtimeType &&
+          status == other.status &&
+          failureCode == other.failureCode &&
+          httpStatus == other.httpStatus &&
+          timeoutStage == other.timeoutStage &&
+          usageReported == other.usageReported;
+}
+
+enum ModelCheckStatus { completed, truncated, failed, cancelled }
+
+enum ModelOutputField { maxCompletionTokens, maxTokens }
 
 enum ReplyPhase { running, completed, stopped }
 

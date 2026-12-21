@@ -4,6 +4,7 @@ mod chat;
 mod endpoint;
 mod failure;
 mod sse;
+mod verification;
 
 use std::error::Error;
 use std::fmt;
@@ -15,6 +16,9 @@ use serde::{Deserialize, Serialize};
 pub use chat::{ChatCompletions, ModelStream};
 pub use endpoint::ApiBase;
 pub use failure::{ErrorCode, Failure, TimeoutStage};
+pub use verification::{
+    verify_chat_completions, VerificationError, VerificationOutcome, VerificationOutputField,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Purpose {
